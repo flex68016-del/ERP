@@ -90,6 +90,36 @@ class SaleService
         });
     }
 
+    /** Convertit une commande livrée en vente (stock déjà sorti par OrderService). */
+    public function createFromOrder(\App\Models\Order $order, ?User $user): Sale
+    {
+        $sale = Sale::create([
+            'reference' => 'VTE-'.Str::upper(Str::random(8)),
+            'branch_id' => $order->branch_id,
+            'user_id' => $user?->id ?? $order->processed_by,
+            'customer_name' => $order->customer_name,
+            'customer_phone' => $order->customer_phone,
+            'subtotal' => $order->subtotal,
+            'discount' => $order->discount,
+            'tax' => 0,
+            'total' => $order->total,
+            'status' => 'completed',
+            'notes' => 'Commande '.$order->reference,
+        ]);
+
+        foreach ($order->items as $item) {
+            $sale->items()->create([
+                'product_id' => $item->product_id,
+                'quantity' => $item->quantity,
+                'unit_price' => $item->unit_price,
+                'discount' => 0,
+                'total' => $item->total,
+            ]);
+        }
+
+        return $sale->load('items');
+    }
+
     /** Annule une vente : remise en stock + traçabilité. */
     public function cancel(Sale $sale, User $user, ?string $reason = null): Sale
     {

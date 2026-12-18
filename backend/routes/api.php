@@ -5,9 +5,17 @@ use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BrandController;
 use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\ContactMessageController;
+use App\Http\Controllers\Api\V1\CustomerAuthController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
+use App\Http\Controllers\Api\V1\PublicOrderController;
+use App\Http\Controllers\Api\V1\PublicQuoteController;
+use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\QrController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockController;
@@ -25,6 +33,22 @@ Route::prefix('v1')->group(function () {
         Route::get('categories', [PublicCatalogController::class, 'categories']);
         Route::get('brands', [PublicCatalogController::class, 'brands']);
         Route::get('branches', [PublicCatalogController::class, 'branches']);
+
+        // Commandes, devis, contact, compte client (storefront)
+        Route::post('orders', [PublicOrderController::class, 'store'])->middleware('throttle:20,1');
+        Route::get('orders/{reference}/track', [PublicOrderController::class, 'track'])->middleware('throttle:30,1');
+        Route::post('quotes', [PublicQuoteController::class, 'store'])->middleware('throttle:10,1');
+        Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
+
+        Route::prefix('customer')->group(function () {
+            Route::post('register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1');
+            Route::post('login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1');
+            Route::middleware('auth:sanctum')->group(function () {
+                Route::post('logout', [CustomerAuthController::class, 'logout']);
+                Route::get('me', [CustomerAuthController::class, 'me']);
+                Route::get('orders', [CustomerAuthController::class, 'orders']);
+            });
+        });
     });
 
     Route::prefix('auth')->group(function () {
@@ -98,5 +122,23 @@ Route::prefix('v1')->group(function () {
         Route::get('cash-sessions/current', [CashSessionController::class, 'current'])->middleware('permission:sales.create');
         Route::post('cash-sessions', [CashSessionController::class, 'open'])->middleware('permission:sales.create');
         Route::post('cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])->middleware('permission:sales.create');
+
+        // Commandes en ligne (admin)
+        Route::get('orders', [OrderController::class, 'index'])->middleware('permission:orders.manage');
+        Route::get('orders/{order}', [OrderController::class, 'show'])->middleware('permission:orders.manage');
+        Route::patch('orders/{order}/status', [OrderController::class, 'updateStatus'])->middleware('permission:orders.manage');
+
+        // Devis & messages de contact
+        Route::get('quotes', [QuoteController::class, 'index'])->middleware('permission:orders.manage');
+        Route::get('quotes/{quote}', [QuoteController::class, 'show'])->middleware('permission:orders.manage');
+        Route::patch('quotes/{quote}', [QuoteController::class, 'respond'])->middleware('permission:orders.manage');
+        Route::get('contact-messages', [ContactMessageController::class, 'index'])->middleware('permission:orders.manage');
+        Route::patch('contact-messages/{contactMessage}/read', [ContactMessageController::class, 'markRead'])->middleware('permission:orders.manage');
+        Route::delete('contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->middleware('permission:orders.manage');
+
+        // Clients (CRM)
+        Route::get('customers', [CustomerController::class, 'index'])->middleware('permission:customers.manage');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.manage');
+        Route::patch('customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:customers.manage');
     });
 });

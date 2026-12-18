@@ -99,7 +99,7 @@ class ProductController extends Controller
             ->when($request->filled('vehicle_brand') || $request->filled('vehicle_model'), function ($q) use ($request) {
                 $q->whereHas('vehicleCompatibilities', function ($v) use ($request) {
                     $v->when($request->filled('vehicle_brand'), fn ($w) => $w->whereRaw('LOWER(brand) LIKE ?', ['%'.mb_strtolower((string) $request->input('vehicle_brand')).'%']))
-                      ->when($request->filled('vehicle_model'), fn ($w) => $w->whereRaw('LOWER(model) LIKE ?', ['%'.mb_strtolower((string) $request->input('vehicle_model')).'%']));
+                        ->when($request->filled('vehicle_model'), fn ($w) => $w->whereRaw('LOWER(model) LIKE ?', ['%'.mb_strtolower((string) $request->input('vehicle_model')).'%']));
                 });
             })
             ->when($request->filled('min_price'), fn ($q) => $q->where('selling_price', '>=', $request->input('min_price')))

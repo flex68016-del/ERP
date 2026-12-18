@@ -17,8 +17,8 @@ use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
 use App\Http\Controllers\Api\V1\PublicOrderController;
 use App\Http\Controllers\Api\V1\PublicQuoteController;
-use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\QrController;
+use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockController;
@@ -64,7 +64,7 @@ Route::prefix('v1')->group(function () {
         });
     });
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'staff'])->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index']);
 
         Route::apiResource('branches', BranchController::class)->only(['index', 'show']);

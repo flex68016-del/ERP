@@ -13,6 +13,7 @@ class StockMovement extends Model
     public const UPDATED_AT = null;
 
     public const TYPES_IN = ['in', 'transfer_in', 'sale_return', 'adjustment_in'];
+
     public const TYPES_OUT = ['out', 'transfer_out', 'sale', 'supplier_return', 'damage', 'loss', 'adjustment_out'];
 
     /** @return BelongsTo<Product, $this> */

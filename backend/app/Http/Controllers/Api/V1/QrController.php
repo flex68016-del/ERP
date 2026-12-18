@@ -24,7 +24,7 @@ class QrController extends Controller
         $code = trim($data['code']);
         $this->resolve($code); // 404 si inconnu
 
-        $renderer = new ImageRenderer(new RendererStyle(300), new SvgImageBackEnd());
+        $renderer = new ImageRenderer(new RendererStyle(300), new SvgImageBackEnd);
         $svg = (new Writer($renderer))->writeString($code);
 
         return response($svg, 200, ['Content-Type' => 'image/svg+xml']);

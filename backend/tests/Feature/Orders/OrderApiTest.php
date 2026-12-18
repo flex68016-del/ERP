@@ -3,7 +3,6 @@
 namespace Tests\Feature\Orders;
 
 use App\Models\Branch;
-use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Sale;
@@ -11,7 +10,6 @@ use App\Models\StockLevel;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 

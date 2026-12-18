@@ -4,6 +4,7 @@ namespace Tests\Feature\Inventory;
 
 use App\Models\Branch;
 use App\Models\Product;
+use App\Models\ProductUnit;
 use App\Models\StockLevel;
 use App\Models\StockMovement;
 use App\Models\User;
@@ -138,7 +139,7 @@ class InventoryApiTest extends TestCase
             ->assertJsonPath('data.type', 'product')
             ->assertJsonPath('data.sku', 'SKU-TEST-1');
 
-        $unit = \App\Models\ProductUnit::create([
+        $unit = ProductUnit::create([
             'product_id' => $product->id,
             'serial' => 'CHM-TEST-001',
             'status' => 'in_stock',

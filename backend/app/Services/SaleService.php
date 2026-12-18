@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Branch;
 use App\Models\CashSession;
+use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sale;
@@ -91,7 +92,7 @@ class SaleService
     }
 
     /** Convertit une commande livrée en vente (stock déjà sorti par OrderService). */
-    public function createFromOrder(\App\Models\Order $order, ?User $user): Sale
+    public function createFromOrder(Order $order, ?User $user): Sale
     {
         $sale = Sale::create([
             'reference' => 'VTE-'.Str::upper(Str::random(8)),

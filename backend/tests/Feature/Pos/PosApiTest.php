@@ -3,11 +3,10 @@
 namespace Tests\Feature\Pos;
 
 use App\Models\Branch;
-use App\Models\CashSession;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\Sale;
 use App\Models\StockLevel;
-use App\Models\StockMovement;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -78,7 +77,7 @@ class PosApiTest extends TestCase
         ])->assertStatus(422);
 
         $this->assertSame('10.000', StockLevel::where('product_id', $product->id)->value('quantity'));
-        $this->assertSame(0, \App\Models\Sale::count());
+        $this->assertSame(0, Sale::count());
     }
 
     public function test_sale_rejected_when_stock_insufficient(): void

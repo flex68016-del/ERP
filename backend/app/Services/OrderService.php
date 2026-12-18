@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StockLevel;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -43,7 +44,7 @@ class OrderService
 
             // Vérification + réservation stock
             foreach ($rows as $row) {
-                $level = \App\Models\StockLevel::where('product_id', $row['product']->id)
+                $level = StockLevel::where('product_id', $row['product']->id)
                     ->where('branch_id', $branch->id)->first();
                 $available = $level ? (float) $level->quantity - (float) $level->reserved_quantity : 0.0;
 

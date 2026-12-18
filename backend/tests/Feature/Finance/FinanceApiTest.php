@@ -4,10 +4,8 @@ namespace Tests\Feature\Finance;
 
 use App\Models\Account;
 use App\Models\Branch;
-use App\Models\JournalEntry;
 use App\Models\Product;
 use App\Models\StockLevel;
-use App\Models\Supplier;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

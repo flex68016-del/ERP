@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -16,8 +15,8 @@ class CustomerController extends Controller
             ->when($request->filled('search'), fn ($q) => $q->where(function ($w) use ($request) {
                 $term = '%'.mb_strtolower((string) $request->input('search')).'%';
                 $w->whereRaw('LOWER(name) LIKE ?', [$term])
-                  ->orWhereRaw('LOWER(email) LIKE ?', [$term])
-                  ->orWhereRaw('LOWER(phone) LIKE ?', [$term]);
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$term])
+                    ->orWhereRaw('LOWER(phone) LIKE ?', [$term]);
             }))
             ->withCount('orders')
             ->latest()

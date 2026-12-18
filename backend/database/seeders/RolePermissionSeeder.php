@@ -34,7 +34,7 @@ class RolePermissionSeeder extends Seeder
             'customers.manage',
             'suppliers.manage',
         ],
-        'accountant' => ['finance.view', 'finance.manage', 'sales.view', 'reports.view'],
+        'accountant' => ['finance.view', 'finance.manage', 'sales.view', 'reports.view', 'suppliers.manage'],
         'secretary' => ['customers.manage', 'orders.manage', 'sales.view'],
         'salesperson' => ['sales.create', 'sales.view', 'products.view', 'customers.manage', 'orders.manage'],
         'warehouse_clerk' => ['inventory.view', 'inventory.manage', 'products.view'],

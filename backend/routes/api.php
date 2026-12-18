@@ -10,6 +10,8 @@ use App\Http\Controllers\Api\V1\ContactMessageController;
 use App\Http\Controllers\Api\V1\CustomerAuthController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\JournalEntryController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
@@ -17,9 +19,11 @@ use App\Http\Controllers\Api\V1\PublicOrderController;
 use App\Http\Controllers\Api\V1\PublicQuoteController;
 use App\Http\Controllers\Api\V1\QuoteController;
 use App\Http\Controllers\Api\V1\QrController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\StockCountController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\TransferController;
 use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
@@ -140,5 +144,33 @@ Route::prefix('v1')->group(function () {
         Route::get('customers', [CustomerController::class, 'index'])->middleware('permission:customers.manage');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.manage');
         Route::patch('customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:customers.manage');
+
+        // Fournisseurs
+        Route::get('suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.manage');
+        Route::post('suppliers', [SupplierController::class, 'store'])->middleware('permission:suppliers.manage');
+        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('permission:suppliers.manage');
+        Route::patch('suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('permission:suppliers.manage');
+        Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('permission:suppliers.manage');
+
+        // Comptabilité OHADA
+        Route::get('accounts', [JournalEntryController::class, 'accounts'])->middleware('permission:finance.view');
+        Route::post('accounts', [JournalEntryController::class, 'storeAccount'])->middleware('permission:finance.manage');
+        Route::get('journal-entries', [JournalEntryController::class, 'index'])->middleware('permission:finance.view');
+        Route::post('journal-entries', [JournalEntryController::class, 'store'])->middleware('permission:finance.manage');
+        Route::get('journal-entries/{journalEntry}', [JournalEntryController::class, 'show'])->middleware('permission:finance.view');
+        Route::post('journal-entries/{journalEntry}/post', [JournalEntryController::class, 'post'])->middleware('permission:finance.manage');
+        Route::get('trial-balance', [JournalEntryController::class, 'trialBalance'])->middleware('permission:finance.view');
+
+        // Rapports
+        Route::get('reports/sales', [ReportController::class, 'sales'])->middleware('permission:reports.view');
+        Route::get('reports/top-products', [ReportController::class, 'topProducts'])->middleware('permission:reports.view');
+        Route::get('reports/inventory-valuation', [ReportController::class, 'inventoryValuation'])->middleware('permission:reports.view');
+        Route::get('reports/low-stock', [ReportController::class, 'lowStock'])->middleware('permission:reports.view');
+
+        // Notifications utilisateur
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::get('notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::patch('notifications/{notification}/read', [NotificationController::class, 'markRead']);
+        Route::post('notifications/read-all', [NotificationController::class, 'markAllRead']);
     });
 });

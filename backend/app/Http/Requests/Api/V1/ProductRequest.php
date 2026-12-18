@@ -29,6 +29,7 @@ class ProductRequest extends FormRequest
             'slug' => ['nullable', 'string', 'max:255', 'alpha_dash', Rule::unique('products', 'slug')->ignore($productId)],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
             'brand_id' => ['nullable', 'integer', 'exists:brands,id'],
+            'supplier_id' => ['nullable', 'integer', 'exists:suppliers,id'],
             'manufacturer_reference' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'technical_specs' => ['nullable', 'array'],

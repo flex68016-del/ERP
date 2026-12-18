@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'sku', 'name', 'slug', 'category_id', 'brand_id', 'manufacturer_reference',
+    'sku', 'name', 'slug', 'category_id', 'brand_id', 'supplier_id', 'manufacturer_reference',
     'description', 'technical_specs', 'purchase_price', 'selling_price',
     'promo_price', 'min_stock', 'status', 'is_active',
 ])]
@@ -28,6 +28,12 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    /** @return BelongsTo<Supplier, $this> */
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     /** @return HasMany<ProductImage, $this> */

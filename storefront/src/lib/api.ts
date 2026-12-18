@@ -4,10 +4,12 @@ import type {
   Category,
   Customer,
   Order,
+  OrderPayload,
   Paginated,
   Product,
   ProductFilters,
   Quote,
+  QuotePayload,
 } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
@@ -143,21 +145,6 @@ export async function submitContact(payload: ContactPayload): Promise<void> {
   });
 }
 
-export interface OrderPayload {
-  customer: {
-    name: string;
-    email: string;
-    phone: string;
-    company?: string;
-  };
-  items: { product_id: number; quantity: number; unit_price: number }[];
-  fulfillment: "pickup" | "delivery";
-  branch_id?: number | null;
-  delivery_address?: string | null;
-  payment_method: "cash_on_delivery" | "tmoney" | "flooz" | "bank_transfer";
-  notes?: string;
-}
-
 export async function createOrder(payload: OrderPayload): Promise<Order> {
   if (DEMO) {
     const { demoCreateOrder } = await import("./demo-data");
@@ -168,15 +155,6 @@ export async function createOrder(payload: OrderPayload): Promise<Order> {
     body: JSON.stringify(payload),
   });
   return env.data;
-}
-
-export interface QuotePayload {
-  name: string;
-  email: string;
-  phone?: string;
-  company?: string;
-  message?: string;
-  items: { product_id?: number | null; reference?: string; name: string; quantity: number }[];
 }
 
 export async function createQuote(payload: QuotePayload): Promise<Quote> {

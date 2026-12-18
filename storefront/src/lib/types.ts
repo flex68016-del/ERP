@@ -150,6 +150,30 @@ export interface Customer {
   company?: string | null;
 }
 
+export interface OrderPayload {
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+    company?: string;
+  };
+  items: { product_id: number; quantity: number; unit_price: number }[];
+  fulfillment: "pickup" | "delivery";
+  branch_id?: number | null;
+  delivery_address?: string | null;
+  payment_method: "cash_on_delivery" | "tmoney" | "flooz" | "bank_transfer";
+  notes?: string;
+}
+
+export interface QuotePayload {
+  name: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  message?: string;
+  items: { product_id?: number | null; reference?: string; name: string; quantity: number }[];
+}
+
 export interface QuoteItem {
   product_id?: number | null;
   reference?: string;

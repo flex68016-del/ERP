@@ -6,7 +6,6 @@ import {
   ClipboardList,
   FileBarChart,
   LayoutDashboard,
-  Menu,
   Package,
   QrCode,
   ScrollText,

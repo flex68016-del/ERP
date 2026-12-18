@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeftRight, ClipboardCheck, PackagePlus, ScanLine } from "lucide-react";
+import { ArrowLeftRight, PackagePlus, ScanLine } from "lucide-react";
 
 import { apiGet, apiPost, ApiError } from "@/lib/api";
 import type {

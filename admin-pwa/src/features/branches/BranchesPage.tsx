@@ -6,7 +6,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api";
 import type { Branch, Paginated } from "@/lib/types";
 import { PageHeader, EmptyState, ErrorState, TableSkeleton } from "@/components/common";
 import { Button } from "@/components/ui/button";

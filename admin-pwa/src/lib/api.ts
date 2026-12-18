@@ -66,6 +66,9 @@ export async function apiFetch<T>(
       Accept: "application/json",
       ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(localStorage.getItem("chb_branch_id")
+        ? { "X-Branch-Id": localStorage.getItem("chb_branch_id") as string }
+        : {}),
       ...headers,
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,

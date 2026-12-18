@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { apiGet, apiPost, ApiError } from "@/lib/api";
+import { apiGet, apiPatch, ApiError } from "@/lib/api";
 import type { OnlineOrder, OrderStatus, Paginated } from "@/lib/types";
 import { PageHeader, EmptyState, ErrorState, TableSkeleton } from "@/components/common";
 import { formatDate, formatMoney } from "@/lib/utils";
@@ -35,7 +35,7 @@ const STATUS_LABELS: Record<OrderStatus, string> = {
   pending: "En attente",
   confirmed: "Confirmée",
   processing: "En préparation",
-  ready: "Prête",
+  ready_for_pickup: "Prête (retrait)",
   out_for_delivery: "En livraison",
   delivered: "Livrée",
   cancelled: "Annulée",
@@ -45,7 +45,7 @@ const STATUS_VARIANTS: Record<OrderStatus, "warning" | "info" | "secondary" | "s
   pending: "warning",
   confirmed: "info",
   processing: "info",
-  ready: "secondary",
+  ready_for_pickup: "secondary",
   out_for_delivery: "info",
   delivered: "success",
   cancelled: "destructive",
@@ -53,10 +53,10 @@ const STATUS_VARIANTS: Record<OrderStatus, "warning" | "info" | "secondary" | "s
 
 const ACTIONS: { status: OrderStatus; label: string; showFor: OrderStatus[] }[] = [
   { status: "confirmed", label: "Confirmer", showFor: ["pending"] },
-  { status: "processing", label: "Préparer", showFor: ["confirmed", "pending"] },
-  { status: "ready", label: "Prête", showFor: ["processing", "confirmed"] },
-  { status: "out_for_delivery", label: "Expédier", showFor: ["ready", "processing"] },
-  { status: "delivered", label: "Livrée", showFor: ["out_for_delivery", "ready"] },
+  { status: "processing", label: "Préparer", showFor: ["confirmed"] },
+  { status: "ready_for_pickup", label: "Prête (retrait)", showFor: ["processing"] },
+  { status: "out_for_delivery", label: "En livraison", showFor: ["processing"] },
+  { status: "delivered", label: "Livrée", showFor: ["ready_for_pickup", "out_for_delivery"] },
 ];
 
 function extractList<T>(payload: Paginated<T> | T[]): T[] {
@@ -87,10 +87,12 @@ export function OrdersPage() {
   const orders = query.data ?? [];
 
   const actionMutation = useMutation({
-    mutationFn: ({ id, action }: { id: number; action: string }) =>
-      apiPost(`/orders/${id}/${action}`),
+    mutationFn: ({ id, status }: { id: number; status: OrderStatus }) =>
+      apiPatch(`/orders/${id}/status`, { status }),
     onSuccess: (_res, vars) => {
-      toast.success(`Commande ${vars.action === "reject" ? "rejetée" : "mise à jour"}`);
+      toast.success(
+        `Commande ${vars.status === "cancelled" ? "annulée" : "mise à jour"}`
+      );
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       setDetail(null);
     },
@@ -262,7 +264,7 @@ export function OrdersPage() {
                     size="sm"
                     disabled={actionMutation.isPending}
                     onClick={() =>
-                      actionMutation.mutate({ id: detail.id, action: "reject" })
+                      actionMutation.mutate({ id: detail.id, status: "cancelled" })
                     }
                   >
                     Rejeter
@@ -274,7 +276,7 @@ export function OrdersPage() {
                     size="sm"
                     disabled={actionMutation.isPending}
                     onClick={() =>
-                      actionMutation.mutate({ id: detail.id, action: a.status })
+                      actionMutation.mutate({ id: detail.id, status: a.status })
                     }
                   >
                     {a.label}

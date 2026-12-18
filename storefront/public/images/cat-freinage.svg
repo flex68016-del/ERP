@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="brake">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <g fill="none" stroke="#f59e0b" stroke-width="4" opacity="0.8">
+    <circle cx="200" cy="140" r="80"/>
+    <circle cx="200" cy="140" r="50"/>
+    <circle cx="200" cy="140" r="18"/>
+    <path d="M200 20v40M200 220v40M80 140h40M280 140h40M113 53l28 28M259 187l28 28M287 53l-28 28M141 187l-28 28"/>
+  </g>
+  <text x="200" y="272" text-anchor="middle" fill="#94a3b8" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">CHIMACO — brake</text>
+</svg>

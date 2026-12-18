@@ -1,0 +1,240 @@
+# CHIMACO BUSINESS MANAGER — infra Docker Compose
+# Usage : cd infra && cp .env.example .env && docker compose up -d --build
+# Docs   : infra/README.md
+
+name: chimaco
+
+networks:
+  chimaco:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:   # backend storage/app (uploads persistants)
+
+services:
+  # ------------------------------------------------------------------
+  # postgres
+  # ------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: chimaco-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-chimaco}
+      POSTGRES_USER: ${DB_USERNAME:-chimaco}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requis dans infra/.env}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - chimaco
+    ports:
+      # localhost uniquement — jamais exposé sur le réseau
+      - "127.0.0.1:${DB_PORT_HOST:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ------------------------------------------------------------------
+  # redis
+  # ------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: chimaco-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    networks:
+      - chimaco
+    ports:
+      - "127.0.0.1:${REDIS_PORT_HOST:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  # ------------------------------------------------------------------
+  # api — Laravel 13 / PHP 8.4-FPM (code monté depuis ../backend)
+  # ------------------------------------------------------------------
+  api:
+    build:
+      context: ../docker
+      dockerfile: php/Dockerfile
+    container_name: chimaco-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_URL: ${APP_URL:-http://localhost}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-chimaco}
+      DB_USERNAME: ${DB_USERNAME:-chimaco}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requis dans infra/.env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-false}
+      RUN_SEED: ${RUN_SEED:-false}
+    volumes:
+      - ../backend:/var/www/html
+      - storage:/var/www/html/storage/app
+    networks:
+      - chimaco
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pidof php-fpm >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ------------------------------------------------------------------
+  # queue — mêmes deps que api, worker queue
+  # ------------------------------------------------------------------
+  queue:
+    build:
+      context: ../docker
+      dockerfile: php/Dockerfile
+    container_name: chimaco-queue
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-chimaco}
+      DB_USERNAME: ${DB_USERNAME:-chimaco}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requis dans infra/.env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+      SESSION_DRIVER: ${SESSION_DRIVER:-redis}
+    volumes:
+      - ../backend:/var/www/html
+      - storage:/var/www/html/storage/app
+    networks:
+      - chimaco
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ------------------------------------------------------------------
+  # scheduler — `schedule:run` toutes les minutes
+  # ------------------------------------------------------------------
+  scheduler:
+    build:
+      context: ../docker
+      dockerfile: php/Dockerfile
+    container_name: chimaco-scheduler
+    restart: unless-stopped
+    command: ["sh", "-c", "while true; do php artisan schedule:run --no-interaction; sleep 60; done"]
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-chimaco}
+      DB_USERNAME: ${DB_USERNAME:-chimaco}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requis dans infra/.env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: ${CACHE_STORE:-redis}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-redis}
+    volumes:
+      - ../backend:/var/www/html
+      - storage:/var/www/html/storage/app
+    networks:
+      - chimaco
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ------------------------------------------------------------------
+  # nginx — reverse proxy :80 API, :8080 storefront, :8081 admin
+  # ------------------------------------------------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: chimaco-nginx
+    restart: unless-stopped
+    volumes:
+      - ../backend/public:/var/www/html/public:ro
+      # uploads : public/storage est un symlink -> /var/www/html/storage/app/public
+      - storage:/var/www/html/storage/app:ro
+      - ../docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "80:80"
+      # TLS : décommenter et monter les certificats (voir infra/README)
+      # - "443:443"
+      - "8080:8080"   # storefront
+      - "8081:8081"   # admin-pwa
+    networks:
+      - chimaco
+    depends_on:
+      - api
+      - storefront
+      - admin-pwa
+
+  # ------------------------------------------------------------------
+  # storefront — Next.js (build multi-stage node:22-alpine)
+  # ------------------------------------------------------------------
+  storefront:
+    build:
+      context: ../storefront
+      dockerfile: Dockerfile
+      args:
+        # URL publique de l'API (NEXT_PUBLIC_* est inliné au build)
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost/api/v1}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:8080}
+    container_name: chimaco-storefront
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    networks:
+      - chimaco
+    depends_on:
+      - api
+
+  # ------------------------------------------------------------------
+  # admin-pwa — React + Vite, servi en statique par nginx:alpine
+  # ------------------------------------------------------------------
+  admin-pwa:
+    build:
+      context: ../admin-pwa
+      dockerfile: Dockerfile
+    container_name: chimaco-admin-pwa
+    restart: unless-stopped
+    networks:
+      - chimaco
+    depends_on:
+      - api

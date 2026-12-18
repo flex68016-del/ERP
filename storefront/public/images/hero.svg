@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Entrepôt pièces détachées">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/><stop offset="0.6" stop-color="#111a2e"/><stop offset="1" stop-color="#1a1030"/>
+    </linearGradient>
+    <linearGradient id="truck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#334155"/><stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="700" fill="url(#bg)"/>
+  <g opacity="0.12" stroke="#f59e0b" stroke-width="1">
+    <path d="M0 560 H1600 M0 480 H1600 M0 400 H1600 M0 320 H1600"/>
+  </g>
+  <g transform="translate(880 300)">
+    <rect x="0" y="80" width="560" height="160" rx="10" fill="url(#truck)" stroke="#475569" stroke-width="2"/>
+    <rect x="60" y="100" width="140" height="50" rx="4" fill="#0b1220" stroke="#475569"/>
+    <rect x="240" y="100" width="140" height="50" rx="4" fill="#0b1220" stroke="#475569"/>
+    <rect x="560" y="40" width="180" height="200" rx="8" fill="url(#truck)" stroke="#475569" stroke-width="2"/>
+    <rect x="590" y="70" width="120" height="45" rx="4" fill="#0b1220" stroke="#475569"/>
+    <circle cx="140" cy="260" r="42" fill="#0b1220" stroke="#64748b" stroke-width="10"/>
+    <circle cx="140" cy="260" r="14" fill="#475569"/>
+    <circle cx="430" cy="260" r="42" fill="#0b1220" stroke="#64748b" stroke-width="10"/>
+    <circle cx="430" cy="260" r="14" fill="#475569"/>
+    <circle cx="680" cy="260" r="42" fill="#0b1220" stroke="#64748b" stroke-width="10"/>
+    <circle cx="680" cy="260" r="14" fill="#475569"/>
+  </g>
+  <g fill="#f59e0b" opacity="0.9">
+    <circle cx="120" cy="120" r="4"/><circle cx="220" cy="80" r="3"/><circle cx="360" cy="140" r="4"/>
+    <circle cx="520" cy="70" r="3"/><circle cx="660" cy="160" r="4"/><circle cx="60" cy="200" r="3"/>
+  </g>
+</svg>

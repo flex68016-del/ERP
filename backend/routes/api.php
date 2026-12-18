@@ -3,11 +3,13 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BranchController;
 use App\Http\Controllers\Api\V1\BrandController;
+use App\Http\Controllers\Api\V1\CashSessionController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
 use App\Http\Controllers\Api\V1\QrController;
+use App\Http\Controllers\Api\V1\SaleController;
 use App\Http\Controllers\Api\V1\StockController;
 use App\Http\Controllers\Api\V1\StockCountController;
 use App\Http\Controllers\Api\V1\TransferController;
@@ -85,5 +87,16 @@ Route::prefix('v1')->group(function () {
         Route::get('units/{unit}', [UnitController::class, 'show'])->middleware('permission:inventory.view');
         Route::get('qr.svg', [QrController::class, 'svg'])->middleware('permission:inventory.view');
         Route::get('qr/lookup', [QrController::class, 'lookup'])->middleware('permission:inventory.view');
+
+        // POS — ventes & caisse
+        Route::get('sales', [SaleController::class, 'index'])->middleware('permission:sales.view');
+        Route::post('sales', [SaleController::class, 'store'])->middleware('permission:sales.create');
+        Route::get('sales/{sale}', [SaleController::class, 'show'])->middleware('permission:sales.view');
+        Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])->middleware('permission:sales.create');
+
+        Route::get('cash-sessions', [CashSessionController::class, 'index'])->middleware('permission:finance.view');
+        Route::get('cash-sessions/current', [CashSessionController::class, 'current'])->middleware('permission:sales.create');
+        Route::post('cash-sessions', [CashSessionController::class, 'open'])->middleware('permission:sales.create');
+        Route::post('cash-sessions/{cashSession}/close', [CashSessionController::class, 'close'])->middleware('permission:sales.create');
     });
 });

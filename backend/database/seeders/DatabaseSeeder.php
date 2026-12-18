@@ -2,24 +2,40 @@
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
+use App\Models\Setting;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            RolePermissionSeeder::class,
+            BranchSeeder::class,
         ]);
+
+        Setting::put('company', [
+            'name' => 'CHIMACO HOLDING',
+            'currency' => 'XOF',
+            'country' => 'TG',
+            'city' => 'Lomé',
+        ]);
+
+        $headquarters = Branch::query()->where('is_headquarters', true)->first()
+            ?? Branch::query()->first();
+
+        $admin = User::query()->updateOrCreate(
+            ['email' => 'admin@chimaco.tg'],
+            [
+                'name' => 'Administrateur CHIMACO',
+                'password' => 'password',
+                'branch_id' => $headquarters?->id,
+                'is_active' => true,
+            ]
+        );
+
+        $admin->syncRoles(['super_admin']);
     }
 }

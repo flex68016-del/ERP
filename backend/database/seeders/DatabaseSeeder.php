@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolePermissionSeeder::class,
             BranchSeeder::class,
+            CatalogSeeder::class,
         ]);
 
         Setting::put('company', [

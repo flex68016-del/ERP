@@ -7,6 +7,11 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\PublicCatalogController;
+use App\Http\Controllers\Api\V1\QrController;
+use App\Http\Controllers\Api\V1\StockController;
+use App\Http\Controllers\Api\V1\StockCountController;
+use App\Http\Controllers\Api\V1\TransferController;
+use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,5 +55,35 @@ Route::prefix('v1')->group(function () {
         Route::get('products', [ProductController::class, 'index']);
         Route::apiResource('products', ProductController::class)->only(['store', 'show', 'update', 'destroy'])
             ->middleware('permission:products.manage');
+
+        // Inventaire
+        Route::get('stock/levels', [StockController::class, 'levels'])->middleware('permission:inventory.view');
+        Route::get('stock/movements', [StockController::class, 'movements'])->middleware('permission:inventory.view');
+        Route::post('stock/receive', [StockController::class, 'receive'])->middleware('permission:inventory.manage');
+        Route::post('stock/adjust', [StockController::class, 'adjust'])->middleware('permission:inventory.manage');
+
+        // Transferts inter-agences
+        Route::apiResource('transfers', TransferController::class)->only(['index', 'show'])
+            ->middleware('permission:inventory.view');
+        Route::post('transfers', [TransferController::class, 'store'])->middleware('permission:inventory.manage');
+        Route::post('transfers/{transfer}/approve', [TransferController::class, 'approve'])->middleware('permission:inventory.manage');
+        Route::post('transfers/{transfer}/ship', [TransferController::class, 'ship'])->middleware('permission:inventory.manage');
+        Route::post('transfers/{transfer}/complete', [TransferController::class, 'complete'])->middleware('permission:inventory.manage');
+        Route::post('transfers/{transfer}/cancel', [TransferController::class, 'cancel'])->middleware('permission:inventory.manage');
+
+        // Inventaires physiques
+        Route::get('stock-counts', [StockCountController::class, 'index'])->middleware('permission:inventory.view');
+        Route::post('stock-counts', [StockCountController::class, 'store'])->middleware('permission:inventory.manage');
+        Route::get('stock-counts/{stockCount}', [StockCountController::class, 'show'])->middleware('permission:inventory.view');
+        Route::patch('stock-counts/{stockCount}', [StockCountController::class, 'update'])->middleware('permission:inventory.manage');
+        Route::post('stock-counts/{stockCount}/complete', [StockCountController::class, 'complete'])->middleware('permission:inventory.manage');
+        Route::post('stock-counts/{stockCount}/cancel', [StockCountController::class, 'cancel'])->middleware('permission:inventory.manage');
+
+        // Unités sérialisées & QR codes
+        Route::get('units', [UnitController::class, 'index'])->middleware('permission:inventory.view');
+        Route::post('units', [UnitController::class, 'store'])->middleware('permission:inventory.manage');
+        Route::get('units/{unit}', [UnitController::class, 'show'])->middleware('permission:inventory.view');
+        Route::get('qr.svg', [QrController::class, 'svg'])->middleware('permission:inventory.view');
+        Route::get('qr/lookup', [QrController::class, 'lookup'])->middleware('permission:inventory.view');
     });
 });

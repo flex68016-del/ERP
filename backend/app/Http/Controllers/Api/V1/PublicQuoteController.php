@@ -46,7 +46,7 @@ class PublicQuoteController extends Controller
         }
 
         return response()->json([
-            'data' => ['reference' => $quote->reference],
+            'data' => $quote->load('items.product:id,name,sku'),
             'message' => 'Demande de devis envoyée. Nous vous recontacterons rapidement.',
         ], 201);
     }

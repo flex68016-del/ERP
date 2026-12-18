@@ -42,6 +42,12 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
 
+    /** @return HasMany<StockLevel, $this> */
+    public function stockLevels(): HasMany
+    {
+        return $this->hasMany(StockLevel::class);
+    }
+
     /** @return HasMany<VehicleCompatibility, $this> */
     public function vehicleCompatibilities(): HasMany
     {

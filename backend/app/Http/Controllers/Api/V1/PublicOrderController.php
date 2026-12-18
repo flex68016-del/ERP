@@ -34,14 +34,10 @@ class PublicOrderController extends Controller
         $customer = $request->user('sanctum') instanceof Customer ? $request->user('sanctum') : null;
 
         $order = $this->orders->place($data, $customer);
+        $order->load(['items.product:id,name,sku', 'branch:id,name,code,address,city,phone,email']);
 
         return response()->json([
-            'data' => [
-                'reference' => $order->reference,
-                'status' => $order->status,
-                'total' => $order->total,
-                'branch' => $order->branch?->name,
-            ],
+            'data' => $order,
             'message' => 'Commande enregistrée. Vous serez notifié de sa confirmation.',
         ], 201);
     }

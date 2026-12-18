@@ -51,6 +51,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('logout', [CustomerAuthController::class, 'logout']);
                 Route::get('me', [CustomerAuthController::class, 'me']);
                 Route::get('orders', [CustomerAuthController::class, 'orders']);
+                Route::get('orders/{id}', [CustomerAuthController::class, 'order']);
             });
         });
     });

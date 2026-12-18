@@ -1,0 +1,10 @@
+# Secrets — jamais commités
+.env
+.env.*
+!.env.example
+infra/.env
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+nul

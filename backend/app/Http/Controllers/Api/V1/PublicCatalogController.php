@@ -15,7 +15,7 @@ class PublicCatalogController extends Controller
     public function products(Request $request): JsonResponse
     {
         $products = $this->productQuery($request)
-            ->with(['category:id,name,slug', 'brand:id,name,slug', 'images', 'vehicleCompatibilities'])
+            ->with(['category:id,name,slug', 'brand:id,name,slug', 'images', 'vehicleCompatibilities', 'stockLevels.branch:id,name,code,address,city,phone,email'])
             ->orderBy('name')
             ->paginate(min((int) $request->input('per_page', 24), 60));
 
@@ -28,7 +28,7 @@ class PublicCatalogController extends Controller
             ->where('slug', $slug)
             ->where('is_active', true)
             ->where('status', 'active')
-            ->with(['category:id,name,slug', 'brand:id,name,slug', 'images', 'vehicleCompatibilities'])
+            ->with(['category:id,name,slug', 'brand:id,name,slug', 'images', 'vehicleCompatibilities', 'stockLevels.branch:id,name,code,address,city,phone,email'])
             ->firstOrFail();
 
         return response()->json(['data' => $product, 'message' => 'OK']);

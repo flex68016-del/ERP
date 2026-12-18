@@ -13,6 +13,7 @@ RUN apk add --no-cache \
         libjpeg-turbo-dev \
         freetype-dev \
         oniguruma-dev \
+        postgresql-dev \
         imagemagick-dev \
         imagemagick \
         $PHPIZE_DEPS

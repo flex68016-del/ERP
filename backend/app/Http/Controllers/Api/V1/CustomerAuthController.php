@@ -73,4 +73,13 @@ class CustomerAuthController extends Controller
 
         return response()->json(['data' => $orders, 'message' => 'OK']);
     }
+
+    public function order(Request $request, int $id): JsonResponse
+    {
+        $order = $request->user()->orders()
+            ->with(['items.product:id,name,sku', 'branch:id,name,code,address,city,phone,email'])
+            ->findOrFail($id);
+
+        return response()->json(['data' => $order, 'message' => 'OK']);
+    }
 }

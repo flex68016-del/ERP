@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockLevel;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
@@ -84,6 +86,16 @@ class CatalogSeeder extends Seeder
                     ['brand' => 'HOWO', 'model' => 'T7H', 'engine_type' => 'WD615', 'year_from' => 2015, 'year_to' => null],
                     ['brand' => 'SHACMAN', 'model' => 'F3000', 'engine_type' => null, 'year_from' => null, 'year_to' => null],
                 ]);
+            }
+
+            // Stock de démonstration : sans stock_levels le catalogue
+            // public affiche tous les produits en rupture.
+            $quantities = [12 + ($i % 4) * 4, 4 + ($i % 3) * 3, $i % 2 === 0 ? 0 : 2];
+            foreach (Branch::query()->orderBy('id')->get() as $branchIndex => $branch) {
+                StockLevel::query()->firstOrCreate(
+                    ['product_id' => $product->id, 'branch_id' => $branch->id],
+                    ['quantity' => $quantities[$branchIndex % count($quantities)] ?? 0]
+                );
             }
         }
     }

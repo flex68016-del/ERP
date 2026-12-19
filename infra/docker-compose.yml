@@ -192,11 +192,11 @@ services:
       - storage:/var/www/html/storage/app:ro
       - ../docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "80:80"
+      - "${HTTP_PORT_HOST:-18080}:80"
       # TLS : décommenter et monter les certificats (voir infra/README)
       # - "443:443"
-      - "8080:8080"   # storefront
-      - "8081:8081"   # admin-pwa
+      - "${STOREFRONT_PORT_HOST:-18081}:8080"
+      - "${ADMIN_PORT_HOST:-18082}:8081"
     networks:
       - chimaco
     depends_on:
@@ -220,6 +220,9 @@ services:
     environment:
       PORT: 3000
       HOSTNAME: 0.0.0.0
+      # URL interne de l'API pour le SSR (localhost n'est pas joignable
+      # depuis le conteneur ; nginx expose l'API sur :80 du réseau interne)
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://nginx/api/v1}
     networks:
       - chimaco
     depends_on:
@@ -232,6 +235,9 @@ services:
     build:
       context: ../admin-pwa
       dockerfile: Dockerfile
+      args:
+        # URL publique de l'API (VITE_* est inliné au build)
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:18080/api/v1}
     container_name: chimaco-admin-pwa
     restart: unless-stopped
     networks:

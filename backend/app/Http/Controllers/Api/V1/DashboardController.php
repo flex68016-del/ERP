@@ -35,6 +35,7 @@ class DashboardController extends Controller
             ->where('products.is_active', true)
             ->where('products.status', 'active')
             ->when($branchId, fn ($q) => $q->where('stock_levels.branch_id', $branchId))
+            ->select('stock_levels.product_id', 'products.name', 'products.min_stock')
             ->groupBy('stock_levels.product_id', 'products.name', 'products.min_stock')
             ->havingRaw('SUM(stock_levels.quantity - stock_levels.reserved_quantity) <= MAX(products.min_stock)');
 

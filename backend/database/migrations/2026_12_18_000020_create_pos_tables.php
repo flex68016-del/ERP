@@ -38,17 +38,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('payments', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('sale_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('cash_session_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('method'); // cash, tmoney, flooz, bank_transfer, card
-            $table->decimal('amount', 15, 2);
-            $table->string('reference')->nullable(); // n° transaction mobile money etc.
-            $table->foreignId('created_by')->constrained('users');
-            $table->timestamps();
-        });
-
         Schema::create('cash_sessions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('branch_id')->constrained()->cascadeOnDelete();
@@ -64,6 +53,17 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['branch_id', 'status']);
+        });
+
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('sale_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('cash_session_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('method'); // cash, tmoney, flooz, bank_transfer, card
+            $table->decimal('amount', 15, 2);
+            $table->string('reference')->nullable(); // n° transaction mobile money etc.
+            $table->foreignId('created_by')->constrained('users');
+            $table->timestamps();
         });
     }
 

@@ -15,7 +15,18 @@ import type {
   QuotePayload,
 } from "./types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+// Côté serveur (SSR dans Docker), NEXT_PUBLIC_API_URL pointe sur localhost
+// qui n'est pas accessible depuis le conteneur : on utilise API_INTERNAL_URL.
+function apiBase(): string {
+  if (typeof window === "undefined") {
+    return (
+      process.env.API_INTERNAL_URL ??
+      process.env.NEXT_PUBLIC_API_URL ??
+      "http://localhost:8000/api/v1"
+    );
+  }
+  return process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+}
 const DEMO = process.env.NEXT_PUBLIC_DEMO_DATA === "true";
 
 export class ApiError extends Error {
@@ -33,7 +44,7 @@ async function request<T>(
   path: string,
   options: RequestInit = {}
 ): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(`${apiBase()}${path}`, {
     ...options,
     headers: {
       Accept: "application/json",
